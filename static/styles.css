@@ -1,199 +1,60 @@
-/* ── Reset / base ───────────────────────────────────────────── */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-/* ── Design tokens ──────────────────────────────────────────── */
 :root {
-  --accent: #ff6600;
-  --accent-glow: rgba(255, 102, 0, 0.25);
-  --accent-sun: #ffd200;
-  --accent-moon: #0070f3;
+  --bg: #e3ece9;
+  --text: #12304b;
+  --accent: #134f75;
+  --phosphor: #9df1f7;
+  --glass: #0a263a;
+  --light: #ddffff;
+  --room: #d1dcda;
+  --lamp: #f6fffe;
+  --divider: #507056;
+  --desk: #e5edea;
+  --shell: #d3dfe0;
+  --panel: #1a415f;
+  --rim: #071523;
+  --key: #18528b;
+  --command: #126985;
+  --focus: #f6ffbf;
 }
 
-/* --accent-ink: the accent when it has to be read as text. #FF6600 clears AA on
-   black but is only ~2.9:1 on white, so light mode deepens it (~4.9:1). */
 html.theme-dark {
-  --bg: #000000;
-  --text: #ffffff;
-  --shadow-color: rgba(255, 255, 255, 0.65);
-  --accent-ink: var(--accent);
+  --bg: #0c1921;
+  --text: #e3f4fa;
+  --accent: var(--phosphor);
+  --phosphor: #8ce8f7;
+  --glass: #061d2f;
+  --room: #304452;
+  --lamp: #86b0b4;
+  --divider: #21403b;
+  --desk: #3d5258;
+  --shell: #586d79;
+  --panel: #0b253c;
+  --key: #103c6c;
+  --command: #0a526e;
   color-scheme: dark;
 }
 
-html.theme-light {
-  --bg: #ffffff;
-  --text: #000000;
-  --shadow-color: rgba(0, 0, 0, 0.4);
-  --accent-ink: #c44900;
-  color-scheme: light;
-}
-
-/* Fluid root: all rem-based sizes (spacing, icons, timeline labels) scale
-   proportionally from 13px on narrow screens up to 16px at full width. */
 html {
   font-size: clamp(13px, 1.4vw, 16px);
 }
 
 body {
   margin: 0;
-  font-family: "Inter Variable", sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
-  background-color: var(--bg);
+  font:
+    1rem/1.5 "Inter Variable",
+    sans-serif;
+  background: var(--bg);
   color: var(--text);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-}
-
-h1 {
-  font-family: "Syne", sans-serif;
-  font-size: 2.5rem;
-  font-weight: 400;
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-  transition: color 1s ease;
-}
-
-.social-links {
-  font-size: 1rem;
-  font-weight: 300;
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-  line-height: 1.7em;
-}
-
-/* Each icon carries its old 0.5rem side margins as padding instead, so the
-   visual rhythm is unchanged but the hit area grows from the bare glyph (~19px)
-   to ~33px. The negative block margin keeps the row's line height as it was. */
-.social-links a {
-  display: inline-flex;
-  vertical-align: middle;
-  padding: 0.5rem;
-  margin: -0.5rem 0;
-  border-radius: 0.5rem;
-}
-
-/* ── Role ticker (rolling subtitle under the name) ──────────── */
-.role-ticker {
-  /* flex (not the default block) so the paragraph hugs the slot's real height
-     instead of inheriting a tall inline line-box, which otherwise pushes the
-     role down, away from the name. */
-  display: flex;
-  justify-content: center;
-  /* Bonded to the name as its subtitle, with a clearly larger gap below so the
-     eye groups [name + role] then the icons. Top: negative, collapsing against
-     the h1's 0.5rem bottom margin to ~0.25rem. Bottom: 1.5rem to the icons (the
-     nav's own top margin is 0), an existing step on the page's spacing scale. */
-  margin: -0.25rem 0 1.5rem;
-  font-size: 1.1rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  /* Muted text, derived from the themed --text token (not currentColor, which
-     doesn't re-resolve here, leaving the role stuck at its load-time color when
-     the theme flips). Transition matches the nickname (h1) so the [name + role]
-     group fades together on toggle. */
-  color: color-mix(in srgb, var(--text) 70%, transparent);
-  transition: color 1s ease;
-}
-
-/* Fixed-width window: a hidden sizer holds every role, so the box is always as
-   wide as the longest one, and roles never shift horizontally as their length
-   changes. Not overflow-clipped, which would cut off the Clerk link's focus ring. */
-.role-ticker__slot {
-  display: inline-grid;
-  justify-items: center;
-  height: 1.5em;
-  line-height: 1.5;
-}
-
-/* The sizer claims the column width (the widest role) without adding height;
-   every animated role shares its cell and stays centered in that constant box. */
-.role-ticker__sizer {
-  grid-area: 1 / 1;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-}
-.role-ticker__sizer span {
-  display: block;
-  white-space: nowrap;
-}
-
-/* Incoming + outgoing share the cell so they cross-fade in place. */
-.role-ticker__role {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-  will-change: opacity;
-}
-
-/* Clerk mark next to the initial title — sized to the text (1em) and inheriting
-   its (muted) color via currentColor, mirroring the timeline's .tl-company svg. */
-.role-ticker__clerk-icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
-  /* The title already has a space before the mark, so no left margin; the right
-     gap echoes the timeline's glyph-to-word spacing. */
-  margin: 0 0.22em 0 0;
-}
-
-/* Clerk link in the initial title. Sits inline with the muted title text, then
-   highlights in Clerk's brand purple on hover/focus — the icon follows via
-   currentColor. */
-.role-ticker__clerk {
-  /* Compute the muted color from --text directly (like .role-ticker), NOT
-     `inherit`: on a theme toggle the inherited color is itself mid-transition, so
-     `inherit` + a transition makes the link chase that moving value and visibly
-     lag behind the rest of the title. Reading the token (which flips instantly)
-     and matching the 1s duration keeps the link and title in lockstep. */
-  color: color-mix(in srgb, var(--text) 70%, transparent);
-  text-decoration: none;
-  transition: color 1s ease;
-}
-.role-ticker__clerk:hover,
-.role-ticker__clerk:focus-visible {
-  color: #6c47ff; /* Clerk brand purple */
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  transition: color 0.15s ease; /* snap into the highlight on hover */
-}
-
-/* ── Staggered theme recolor ──────────────────────────────────────────────────
-   On a theme toggle the stack recolors top-down by importance: the nickname
-   first, the role title 0.15s later, then the icons at 0.3s. All fades are 1s, so
-   the icons switch from their 0.3s hover speed to 1s here for a uniform wave.
-   Scoped to html.theme-anim — added only for the duration of a toggle (see
-   applyTheme) — so these delays never lag hovers. The nickname (h1) is tier 0:
-   its existing 1s fade with no delay. */
-html.theme-anim .role-ticker,
-html.theme-anim .role-ticker__clerk {
-  transition-delay: 0.15s;
-}
-html.theme-anim .social-links a {
-  transition: color 1s ease 0.3s;
-}
-
-/* Visually hidden, still read by screen readers. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
 }
 
 a {
   text-decoration: none;
-  transition: color 0.3s ease;
   color: inherit;
 }
 
@@ -201,525 +62,934 @@ a:hover {
   color: var(--accent);
 }
 
-/* One focus ring for every keyboard-reachable control, drawn in the accent. */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-::selection {
-  background: var(--accent);
-  color: #000;
-}
-
-a,
-button,
-.tl-spark-hit {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* ── Page composition ───────────────────────────────────────── */
-/* The toggle stays pinned top-left; any spare viewport height is split 1:2 above
-   and below the [hero + timeline] group, which lands it on the viewport's visual
-   center instead of hugging the top. Spare space only — on short screens the
-   spacers collapse to 0 and the page flows exactly as before. */
-.page {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
-}
-.page-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-.page-main::before,
-.page-main::after {
-  content: "";
-}
-.page-main::before {
-  flex: 1 1 0;
-}
-.page-main > .page-hero {
-  /* Flex items don't collapse margins: without this, the hero's 1.5rem bottom
-     would stack on the inner block's 3rem instead of collapsing into it. */
-  margin-bottom: 0;
-}
-.page-main::after {
-  flex: 2 1 0;
-}
-
-/* ── Bootstrap replacements ─────────────────────────────────── */
-.container {
-  width: 100%;
-  max-width: 960px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-.d-block {
-  display: block;
-}
-.text-center {
-  text-align: center;
-}
-.mx-auto {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.p-2 {
-  padding: 0.5rem;
-}
-.px-4 {
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-}
-.py-2 {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-.py-4 {
-  padding-top: 1.5rem;
-  padding-bottom: 1.5rem;
-}
-.my-4 {
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-.my-5 {
-  margin-top: 3rem;
-  margin-bottom: 3rem;
-}
-.mx-2 {
-  margin-left: 0.5rem;
-  margin-right: 0.5rem;
-}
-
-/* ── Animations (replaces animate.css) ──────────────────────── */
-/* Fade + subtle slide-up. Entrances pair opacity with a small translate so
-   they read as intentional rather than a flat dissolve. */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ease-out (fast in, settle out) is the right curve for content arriving on
-   load; shorter than the old 1s since these fire early and often. */
-.animated {
-  animation-duration: 0.55s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  animation-fill-mode: both;
-}
-.fadeIn {
-  animation-name: fadeIn;
-}
-
-/* ── Theme toggle button ────────────────────────────────────── */
-.lightbulb {
-  display: inline-flex;
+button {
   background: none;
-  border: none;
-  border-radius: 0.5rem;
+  border: 0;
+  padding: 0;
   color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 
-/* Sun (dark mode) → yellow; Moon (light mode) → blue */
-html.theme-dark .lightbulb:hover {
-  color: var(--accent-sun);
-  transition: color 0.2s ease;
-}
-html:not(.theme-dark) .lightbulb:hover {
-  color: var(--accent-moon);
-  transition: color 0.2s ease;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-/* Only the icon for the current theme is displayed. */
-.theme-icon {
+.office :focus-visible {
+  outline-color: var(--focus);
+}
+
+::selection {
+  background: var(--phosphor);
+  color: var(--glass);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.office {
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 1.5svh 0 calc(1.5svh + min(6svh, 4rem));
+  background: var(--room);
+}
+
+.office::before,
+.office::after,
+.terminal::after {
+  position: absolute;
+  content: "";
+}
+
+.office::before {
+  inset: -2rem;
+  z-index: -3;
+  background:
+    linear-gradient(
+      transparent 44%,
+      #f0f6f5bf 44.2% 45%,
+      #1c3438 45% 45.7%,
+      #2b484bcc 46%,
+      transparent 47%
+    ),
+    linear-gradient(transparent 45%, var(--divider) 45.5%, #102d3336 84%, #10282c9c),
+    linear-gradient(90deg, #0a192536, transparent 25% 80%, #0a192529),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 10%,
+      #22424b55 10.1% 10.4%,
+      transparent 10.6% 26%
+    ),
+    linear-gradient(180deg, #1738479c, transparent 36%, #f0f6f52b 43%), var(--room);
+  filter: blur(0.4rem);
+}
+
+.office::after {
+  inset: -8svh -28vw 66%;
+  z-index: -2;
+  transform: perspective(56svh) rotateX(-57deg);
+  background:
+    linear-gradient(
+        90deg,
+        transparent 0 11%,
+        var(--lamp) 11% 26%,
+        transparent 26% 74%,
+        var(--lamp) 74% 89%,
+        transparent 89%
+      )
+      center 18.2svh / 100% 10.5svh no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 18%,
+      #17373b54 18.25% 18.5%,
+      transparent 18.75% 21%
+    ),
+    repeating-linear-gradient(transparent 0 12.5svh, #17373b50 12.6svh 13svh),
+    var(--room);
+  filter: blur(0.48rem);
+  box-shadow: 0 1rem 1rem #001c2844;
+}
+
+.terminal::after {
+  inset: 89% -100vw -100vh;
+  z-index: -2;
+  background: linear-gradient(#0a252f45, transparent 10rem), var(--desk);
+  box-shadow: 0 -0.2rem 0.8rem #0a263a45;
+}
+
+.terminal {
+  container-type: inline-size;
+  width: min(91vw, max(46rem, 117svh), 72rem);
+  position: relative;
+  padding: min(1.25vw, 1.65svh, 1rem);
+  border-radius: 3.8% / 5.6%;
+  background: linear-gradient(155deg, #ffffff61, transparent 55%, #1f3c4944), var(--shell);
+  box-shadow:
+    inset 0 0.2rem 0.15rem #ffffff96,
+    inset 0 -0.45rem 0.28rem #20394677,
+    inset 0 -0.8rem 1.5rem #3c566333,
+    0 0.4rem 0.3rem #041c2940,
+    0 1.9rem 3rem -1.2rem #00142170;
+}
+
+.terminal::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 96% 15% -6%;
+  border: 2.7cqi solid var(--shell);
+  border-top: 0;
+  border-radius: 0 0 6cqi 6cqi;
+  box-shadow:
+    inset 0 -0.35cqi 0.25cqi #162f3b9e,
+    0 0.35cqi 0.3cqi #112738a3,
+    0 0.85cqi 2cqi #00122255,
+    0 -1.5cqi 4cqi 0.7cqi #10262d42;
+}
+
+.console {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9cqi;
+  gap: 2.7cqi 3.6cqi;
+  border: 0.75cqi solid var(--rim);
+  border-radius: 2.7cqi;
+  padding: 3.6cqi 3.5cqi 3.1cqi;
+  background:
+    radial-gradient(ellipse at 30% 0, #68a3bb21, transparent 60%),
+    linear-gradient(115deg, #ffffff08, transparent 57%, #010c1c40), var(--panel);
+  box-shadow:
+    0 -0.16cqi 0.3cqi #1e3742ac,
+    0 0.2cqi 0.2cqi #ffffff90,
+    inset 0 0 0 0.25cqi #03111f,
+    inset 0 0.8cqi 1cqi #ffffff25,
+    inset 0 -0.8cqi 1cqi #01081982,
+    inset 0 0 1.8cqi 0.45cqi #000c1a94;
+}
+
+.console::before {
+  content: "";
+  position: absolute;
+  top: 0.55cqi;
+  left: 42.5%;
+  width: 1.92cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 42% 37%,
+    #87dfff90 0 4%,
+    #203959 11%,
+    #071521 25% 40%,
+    #1a3041 45%,
+    #051524 63%
+  );
+  box-shadow:
+    0 1px 2px #ffffff66,
+    0 -1px 2px #00101c;
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 52cqi;
+  padding: 2.75cqi 4cqi 2.9cqi;
+  color: var(--phosphor);
+  background: radial-gradient(ellipse at 48% 49%, #0d466e68, transparent 72%), var(--glass);
+  border-radius: 5cqi / 4.4cqi;
+  box-shadow:
+    inset 0 0.2cqi 1.4cqi 0.65cqi #000d1bf0,
+    inset 0 0 1.2cqi #04172a,
+    0 -0.12cqi 0.1cqi 0.2cqi #000d1e,
+    0 -0.45cqi 0.65cqi 0.55cqi #011323ad,
+    0 0.5cqi 0.35cqi 0.3cqi #74b2d050,
+    0 0 0 0.93cqi #000c1c3f;
+  text-shadow: 0 0 0.45em #46dfff63;
+}
+
+.screen::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(#040e1c26 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse farthest-corner at 48% 52%, transparent 70%, #80c7fb0c 89%, #000f235a),
+    linear-gradient(160deg, #a6f6ff15, transparent 33%);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  font-size: max(1.05rem, 1.95cqi);
+  font-weight: 560;
+  letter-spacing: 0.01em;
+}
+
+.file span,
+.file::after {
+  height: 1.75em;
+  border: 0.105em solid;
+  border-right: 0;
+}
+
+.file span {
   display: inline-flex;
-}
-html.theme-dark .theme-icon--moon,
-html:not(.theme-dark) .theme-icon--sun {
-  display: none;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0 0.7em;
 }
 
-/* ── Icon swap animation — restarts when an icon is displayed ─ */
-@keyframes icon-swap {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: scale(0.9);
+.file::after {
+  content: "";
+  flex: 1;
+  background: repeating-linear-gradient(90deg, currentColor 0 0.13em, transparent 0.13em 0.48em);
+  mask-image: linear-gradient(90deg, #0007, black);
+  margin-right: 0.2em;
+}
+
+.wordmark {
+  order: 1;
+  width: 4.85em;
+  filter: drop-shadow(0 0 0.24em #46dfff53);
+}
+
+.wordmark text {
+  font:
+    800 20px "Inter Variable",
+    sans-serif;
+  letter-spacing: 1.2px;
+}
+
+.profile {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 1.15cqi -3.5cqi 1.5cqi;
+  padding: 2.4cqi 0;
+  border-block: 3px double;
+}
+
+.digits {
+  position: absolute;
+  inset: 0.45cqi 0;
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  user-select: none;
+  font:
+    400 max(1rem, 1.72cqi)/1 "Geist",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  mask-image: radial-gradient(ellipse 39% 115% at 50% 94%, transparent 70%, #000 100%);
+}
+
+.digits span {
+  display: grid;
+  place-items: center;
+  opacity: 0.45;
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+
+.digits span:nth-child(5n + 1) {
+  opacity: 0.72;
+}
+
+.digits span:nth-child(7n) {
+  opacity: 0.29;
+}
+
+@media (hover: hover) {
+  .digits span:has(+ :hover),
+  .digits span:hover + span {
+    transform: scale(1.38);
+    opacity: 0.85;
   }
-  to {
+
+  .digits span:hover {
+    transform: scale(1.95);
     opacity: 1;
-    filter: blur(0);
-    transform: scale(1);
+    color: var(--light);
+    transition-duration: 0.12s;
   }
 }
-html.theme-toggled .theme-icon {
-  animation: icon-swap 0.3s ease-out both;
-}
 
-/* ── Career timeline ─────────────────────────────────────────── */
-.tl-section {
-  padding: 0 clamp(1rem, 8%, 10%) clamp(1.5rem, 4vw, 3rem);
-}
-
-.tl-wrap {
+.me-size {
   position: relative;
+  width: max(7.4rem, 13.3cqi);
+  margin: 0.65cqi 0;
+  background: var(--phosphor);
+  isolation: isolate;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.me-size::before {
+  position: absolute;
+  content: "";
+  inset: -0.65cqi;
+  border: max(2px, 0.24cqi) solid;
+  mask:
+    linear-gradient(90deg, #000 12%, transparent 12% 88%, #000 88%),
+    linear-gradient(#000 12%, transparent 12% 88%, #000 88%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.me-photo {
+  display: block;
   width: 100%;
+  height: auto;
+  filter: grayscale(1) contrast(1.16);
+  mix-blend-mode: multiply;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
 }
 
-/* Company labels above the track */
-.tl-labels {
+h1 {
   position: relative;
-  height: 2rem;
-  margin-bottom: 1.1rem;
+  margin: 1.05cqi 0 0.85cqi;
+  font:
+    400 max(2.9rem, 6cqi)/1.15 "Syne",
+    sans-serif;
+  letter-spacing: -0.022em;
+  color: var(--light);
+}
+
+.role-ticker {
+  position: relative;
+  margin: 0;
+  font-size: max(1rem, 1.85cqi);
+  font-weight: 450;
+  text-align: center;
+}
+
+.role-ticker__slot {
+  display: grid;
+}
+
+.role-ticker__role,
+.role-ticker__sizer,
+.role-ticker__sizer span {
+  grid-area: 1 / 1;
+}
+
+.role-ticker__sizer {
+  display: grid;
+  visibility: hidden;
+}
+
+.role-ticker__clerk-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  margin-right: 0.22em;
+}
+
+.role-ticker__clerk {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.role-ticker__clerk:hover,
+.role-ticker__clerk:focus-visible {
+  color: var(--light);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.tl-wrap,
+.tl-labels,
+.tl-years,
+.tl-track {
+  position: relative;
+}
+
+.tl-labels {
+  height: 1.8em;
+  font-size: max(1rem, 1.63cqi);
 }
 
 .tl-company {
   position: absolute;
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 1rem;
-  letter-spacing: 0.05em;
+  gap: 0.33em;
+  font-weight: 550;
   white-space: nowrap;
   cursor: default;
-  user-select: none;
+  transition: color 0.2s;
 }
 
 .tl-company svg {
   width: 1em;
   height: 1em;
-  flex-shrink: 0;
-  opacity: 0.85;
 }
-
-.tl-clerk {
-  left: 0;
-} /* Inter — Clerk's brand font */
 
 .tl-vercel {
   transform: translateX(-50%);
-  font-family: "Geist", sans-serif; /* Geist — Vercel's brand font */
+  font-family: "Geist", sans-serif;
 }
 
-/* Tenure badge — appears below each company label on hover */
 .tl-company::after {
+  position: absolute;
+  left: calc(100% + 0.75em);
   content: attr(data-tenure);
-  position: absolute;
-  left: calc(100% + 0.9rem);
-  top: 50%;
-  transform: translateY(-50%) translateX(3px);
   opacity: 0;
-  font-size: 1rem;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  color: var(--accent-ink);
+  font-size: 0.9em;
   pointer-events: none;
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  transition: opacity 0.2s;
 }
 
-.tl-company:hover::after,
-.tl-company--lit::after {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
+.tl-company:is(:hover, .tl-company--lit) {
+  color: var(--light);
 }
 
-/* Brand wave highlight — applied via JS while the wave is alive. It mirrors the
-   hover state (tenure badge, recolour, cross-fade, timeline cue) for as long as
-   the wave lives, so a Clerk/Vercel wave reveals the same detail as a hover. */
-.tl-company--lit {
-  color: var(--accent-ink) !important;
-}
-
-/* When any company is hovered, fade out the others */
-.tl-company {
-  transition:
-    opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.6s ease;
-}
-.tl-labels:has(.tl-company:hover) .tl-company:not(:hover),
-.tl-labels:has(.tl-company--lit) .tl-company:not(.tl-company--lit) {
-  opacity: 0;
-  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Highlight the relevant timeline piece on hover (or while a brand wave is lit) */
-.tl-labels:has(.tl-vercel:hover) ~ .tl-track .tl-vercel-seg,
-.tl-labels:has(.tl-vercel.tl-company--lit) ~ .tl-track .tl-vercel-seg {
+.tl-company:is(:hover, .tl-company--lit)::after {
   opacity: 1;
 }
-.tl-labels:has(.tl-clerk:hover) ~ .tl-track .tl-spark,
-.tl-labels:has(.tl-clerk.tl-company--lit) ~ .tl-track .tl-spark {
-  box-shadow:
-    0 0 8px 3px var(--accent),
-    0 0 22px 10px var(--accent-glow);
-}
 
-/* The track line */
 .tl-track {
-  position: relative;
-  height: 1px;
-  background: color-mix(in srgb, currentColor 15%, transparent);
+  height: max(0.6rem, 1.05cqi);
+  border: 1px solid;
 }
 
-/* Vercel segment — left/width set dynamically via inline style */
+.tl-vercel-seg,
+.tl-clerk-seg {
+  position: absolute;
+  inset-block: 0;
+  background: currentColor;
+}
+
 .tl-vercel-seg {
-  position: absolute;
-  height: 100%;
-  background: currentColor;
-  opacity: 0.5;
-  transition:
-    background 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0.8;
+  background: repeating-linear-gradient(90deg, currentColor 0 0.42em, transparent 0.42em 0.54em);
 }
 
-/* Tick marks at segment endpoints */
-.tl-vercel-seg::before,
-.tl-vercel-seg::after {
-  content: "";
-  position: absolute;
-  width: 1px;
-  height: 0.5em;
-  background: currentColor;
-  top: 50%;
-  transform: translateY(-50%);
-  opacity: 0.85;
-}
-.tl-vercel-seg::before {
-  left: 0;
-}
-.tl-vercel-seg::after {
-  right: 0;
+.tl-labels:has(.tl-vercel:is(:hover, .tl-company--lit)) + .tl-track .tl-vercel-seg,
+.tl-labels:has(.tl-clerk:is(:hover, .tl-company--lit)) + .tl-track .tl-clerk-seg {
+  opacity: 1;
+  color: var(--light);
+  box-shadow: 0 0 0.6em;
 }
 
-/* Invisible 1.5rem hit target centered on the track's left end ("now"). The
-   spark inside is what you see; this is what you click. */
 .tl-spark-hit {
   position: absolute;
-  left: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
   top: 50%;
-  width: 1.5rem;
-  height: 1.5rem;
   transform: translate(-50%, -50%);
+  width: 2.2rem;
+  height: 2.2rem;
   border-radius: 50%;
-  cursor: pointer;
 }
 
-/* The "now" spark — small orange orb with double-halo */
+.tl-spark-hit:focus-visible {
+  outline-offset: -0.55rem;
+}
+
 .tl-spark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 4px;
-  height: 4px;
+  width: max(0.6rem, 0.95cqi);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow:
-    0 0 4px 1px var(--accent),
-    0 0 10px 3px var(--accent-glow);
-  transition: box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--light);
+  box-shadow: 0 0 0.5em 0.15em currentColor;
 }
 
-/* Hovering the hit area brightens the spark — the one hint that it's clickable. */
 .tl-spark-hit:hover .tl-spark {
-  box-shadow:
-    0 0 8px 3px var(--accent),
-    0 0 22px 10px var(--accent-glow);
+  box-shadow: 0 0 0.9em 0.35em;
 }
 
-/* Sonar wave easter egg canvas */
-.sonar-canvas {
-  position: fixed;
-  inset: 0; /* pin to viewport origin — the canvas is appended at end of <body> */
-  pointer-events: none;
-  z-index: 9999;
-}
-
-/* Two expanding halos — inset: -1.5px starts them at the original 7px diameter */
-.tl-spark::before,
-.tl-spark::after {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: spark-halo 2.5s ease-out infinite;
-}
-.tl-spark::after {
-  animation-delay: 1.25s;
-}
-
-@keyframes spark-halo {
-  0% {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  100% {
-    transform: scale(3.5);
-    opacity: 0;
-  }
-}
-
-/* Year markers below the track */
 .tl-years {
-  position: relative;
-  height: 1rem;
-  margin-top: 0.55rem;
-  user-select: none;
+  margin-top: 0.4em;
+  height: 1.25em;
+  line-height: 1.25;
+  font-size: max(0.92rem, 1.46cqi);
+  font-variant-numeric: tabular-nums;
 }
 
 .tl-yr {
   position: absolute;
-  font-size: 0.8rem;
-  letter-spacing: 0.07em;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.55;
   transform: translateX(-50%);
 }
 
-.tl-yr-now {
-  left: 0;
+.tl-yr-now,
+.tl-yr-end {
   transform: none;
-  opacity: 0.8;
-  color: var(--accent-ink);
-  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.tl-labels:has(.tl-clerk:hover) ~ .tl-years .tl-yr-now,
-.tl-labels:has(.tl-clerk.tl-company--lit) ~ .tl-years .tl-yr-now {
-  opacity: 1;
 }
 
 .tl-yr-end {
   right: 0;
-  left: auto;
-  transform: none;
 }
 
-/* ── Profile photo ──────────────────────────────────────────── */
-.me-size {
+.social-links {
+  display: grid;
+  grid-template-columns: 0.95fr 0.85fr 1fr 1fr 1.25fr 1.1fr;
+  gap: 0.42cqi;
+  padding: 0.58cqi;
+  border-radius: 1.25cqi;
+  background: var(--rim);
+  box-shadow:
+    inset 0 0.3cqi 0.4cqi #000b14,
+    0 0.16cqi 0.15cqi #bdedff42,
+    0 -0.12cqi 0.2cqi #020f1dae;
+}
+
+.social-links a {
+  --plastic: var(--key);
   position: relative;
-  display: inline-block;
+  isolation: isolate;
+  min-height: max(4.4rem, 6.7cqi);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 0.8cqi;
+  border-radius: 0.8cqi;
+  text-align: center;
+  font-size: max(0.92rem, 1.37cqi);
+  font-weight: 510;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: #eefaff;
+  background:
+    linear-gradient(180deg, #ffffff47, transparent 23% 70%, #000e2480),
+    linear-gradient(90deg, #00091c4f, transparent 10% 90%, #00091c77), var(--plastic);
+  box-shadow:
+    inset 0 -0.22cqi 0.2cqi #010b1b64,
+    0 0.24cqi 0.18cqi #0009;
+  transition:
+    transform 0.1s,
+    filter 0.1s;
 }
 
-.me-size::after {
+.social-links a::before {
   content: "";
   position: absolute;
-  bottom: -0.5em;
-  /* Width-based sizing replaces scaleX() — avoids the Safari bug where
-     filter:blur and transform interact incorrectly on the same element. */
-  left: 12%;
-  right: 12%;
-  height: 1.125em;
-  border-radius: 50%;
-  filter: blur(1.125em);
-  opacity: 0.55;
-  background: var(--shadow-color);
-  /* translateZ(0) forces a compositor layer so Safari doesn't clip the
-     blur to the element's own bounding box. */
-  transform: translateZ(0);
   z-index: -1;
-  transition:
-    opacity 0.5s ease,
-    left 0.5s ease,
-    right 0.5s ease;
+  inset: 0.25cqi 0.65cqi 1cqi;
+  border-radius: 0.58cqi;
+  background:
+    linear-gradient(175deg, #000f2210, transparent 55%, #ffffff10),
+    linear-gradient(90deg, #ffffff23, #ffffff06 30%, transparent 75%, #ffffff1f), var(--plastic);
+  box-shadow:
+    inset 0 0.13cqi 0.1cqi #ffffff42,
+    inset 0 -0.3cqi 0.6cqi #53bdff30,
+    0 0.12cqi 0.12cqi #a7e6ff3b;
 }
 
-/* Hover only where it's real: on touch, :hover sticks after a tap. */
-@media (hover: hover) {
-  .me-size:hover::after {
-    opacity: 0.2;
-    left: 30%;
-    right: 30%;
-  }
+.social-links a:first-child,
+.social-links a:last-child {
+  --plastic: var(--command);
 }
 
-/* Shadow reacts when the photo is grabbed — shrinks like it's lifting.
-   The :hover variant is listed so it beats .me-size:hover::after (0,2,1)
-   without needing !important. */
-.me-size--dragging::after,
-.me-size--dragging:hover::after {
-  opacity: 0.12;
-  left: 38%;
-  right: 38%;
-  transition:
-    opacity 0s,
-    left 0s,
-    right 0s;
+.social-links a:is(:hover, :focus-visible) {
+  filter: brightness(1.08);
+  transform: translateY(-0.16cqi);
 }
 
-.me-photo {
+.social-links a:active {
+  filter: brightness(0.9);
+  transform: translateY(0.25cqi);
+}
+
+.controls {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 2cqi 1.1cqi;
+  color: #b7d5df;
+}
+
+.vent {
+  width: 86%;
+  height: 20cqi;
+  background: repeating-linear-gradient(
+    #020e19,
+    #061425 0.42cqi,
+    #97c9dc52 0.53cqi,
+    transparent 0.62cqi 1.15cqi
+  );
+}
+
+.lightbulb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  font-size: 1.55cqi;
+}
+
+.lightbulb::before {
+  position: absolute;
+  content: "";
+  bottom: calc(100% + 2.3em);
+  width: 0.62em;
+  height: 0.62em;
   border-radius: 50%;
-  height: clamp(130px, 22vw, 200px);
-  width: auto;
-  aspect-ratio: 1 / 1; /* reserve space before the 500×500 photo decodes — avoids CLS */
-  user-select: none;
-  /* Vertical swipes and pinches stay with the browser, so the page can still be
-     scrolled from the photo; horizontal drags reach the rubber-band handlers. */
-  touch-action: pan-y pinch-zoom;
-  /* Spring-back when released */
-  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* LQIP: a ~1KB 24px blur of the photo, inlined (no extra request). Shows
-     instantly and is covered once the full me.jpg paints over it. background-size
-     cover + the matching border-radius keep it aligned with the round frame. */
-  background-image: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBARXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAGKADAAQAAAABAAAAGAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAGAAYAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMABAQEBAQECAQECAsICAgLDwsLCwsPEg8PDw8PEhYSEhISEhIWFhYWFhYWFhsbGxsbGx8fHx8fIyMjIyMjIyMjI//bAEMBBQYGCQgJDwgIDyQZFBkkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJP/dAAQAAv/aAAwDAQACEQMRAD8A87j0sKm4jpVnXfh14l022j1qXU7cRSDPkrHuAyMqCx6n1ruIbWNMO4yq8n0x3qP4k6f4YtfJv9yGGaF3jVW+8zFWBPtjiuLGVJw5eV2PWwNGFTm51seApENR06K/C7S+cjtkEg4PpkVW+wV232W3i0uFbTBiKblK9MNzx+dZXle1di1SbPPkkm0j/9D5I1nXte1+Xz7u5cqR90EhQD2CjirOv+NvEPiTSrPR7mOJI7OFYdyj55Ng2gsx9scCsaL/AI9x/uj+VQp1P1NE4Rk02jKnVnFSSe5a0vxJqmjRrbBzLbg8xtyP+Ant/Ktz/hPov+fY/wDfX/1q4Wf/AFZ+v9KzqRabsf/Z");
-  background-size: cover;
-  background-position: center;
+  background: #a2ffd5;
+  box-shadow:
+    inset 0 -0.1em 0.22em #018d62,
+    0 0 0 0.18em var(--rim),
+    0 0 1em #73ffbc99;
 }
 
-@media (hover: hover) {
-  .me-photo:hover {
-    transform: scale(1.1);
+.dial {
+  display: grid;
+  justify-items: center;
+  width: 3em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #435464, #0a111c 65%);
+  box-shadow:
+    inset 0 0.15em 0.15em #8da2ab6b,
+    0 0 0 0.18em #020f1c,
+    0 0.22em 0 0.24em #061423,
+    0 0.42em 0.12em 0.22em #6292ac3b,
+    0 0.75em 0.65em 0.22em #010b17aa;
+}
+
+.dial::before {
+  content: "";
+  height: 26%;
+  width: 0.18em;
+  background: var(--light);
+  transform-origin: center 192.3%;
+  transform: rotate(-55deg);
+  transition: transform 0.3s ease-out;
+}
+
+html.theme-dark .dial::before {
+  transform: rotate(55deg);
+}
+
+.lightbulb:hover {
+  color: var(--light);
+}
+
+html.theme-dark .theme-icon--moon,
+html:not(.theme-dark) .theme-icon--sun {
+  display: none;
+}
+
+.sonar-canvas {
+  position: fixed;
+  color: var(--phosphor);
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
-/* ── Reduced motion ─────────────────────────────────────────── */
+.animated.fadeIn {
+  animation: fadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (max-width: 34em), (max-width: 46em) and (orientation: portrait) {
+  .office {
+    padding: 1rem 0 3.3rem;
+  }
+
+  .terminal {
+    width: min(95vw, 36rem);
+    padding: 0.65rem;
+    border-radius: 2.4rem;
+  }
+
+  .terminal::before {
+    bottom: -2.3rem;
+    border-width: 1rem;
+  }
+
+  .console {
+    grid-template-columns: 100%;
+    padding: 1.7rem 1.25rem 1.25rem;
+    gap: 1.4rem;
+    border-width: 0.35rem;
+    border-radius: 1.88rem;
+  }
+
+  .console::before {
+    top: 0.28rem;
+    left: 50%;
+    width: 0.9rem;
+    transform: translateX(-50%);
+  }
+
+  .screen {
+    padding: 1.65rem 1.5rem 1.8rem;
+    border-radius: 2rem;
+    min-height: clamp(27rem, 58svh, 42rem);
+  }
+
+  .file {
+    font-size: clamp(0.85rem, 3.5cqi, 1.1rem);
+  }
+
+  .file span {
+    padding-inline: 0.43em;
+  }
+
+  .profile {
+    margin: 0.9rem -1.25rem 1.2rem;
+    padding: 1.6rem 0;
+  }
+
+  .digits {
+    grid-template-columns: repeat(12, 1fr);
+    font-size: 1.05rem;
+    mask-image: radial-gradient(ellipse 62% 95% at 50% 68%, transparent 61%, #000 88%);
+  }
+
+  .digits span:nth-child(n + 121) {
+    display: none;
+  }
+
+  .me-size {
+    width: clamp(8.5rem, 32cqi, 11rem);
+    margin-bottom: 0.65rem;
+  }
+
+  .me-size::before {
+    inset: -0.55rem;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 11cqi, 3.5rem);
+    margin: 0.6rem 0;
+  }
+
+  .role-ticker {
+    font-size: clamp(1rem, 4.15cqi, 1.25rem);
+    max-width: 16em;
+    text-wrap: balance;
+  }
+
+  .tl-company::after {
+    top: 2.6rem;
+    left: 0;
+    font-size: 0.92rem;
+  }
+
+  .tl-vercel::after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .tl-labels:has(.tl-company:is(:hover, .tl-company--lit)) ~ .tl-years,
+  .tl-clerk:has(+ .tl-vercel:is(:hover, .tl-company--lit))::after {
+    visibility: hidden;
+  }
+
+  .social-links {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.33rem;
+    padding: 0.35rem;
+    border-radius: 0.8rem;
+  }
+
+  .social-links a {
+    border-radius: 0.55rem;
+    min-height: 4.7rem;
+    padding: 0 0.25rem 0.45rem;
+    font-size: clamp(0.85rem, 3.4cqi, 1rem);
+  }
+
+  .social-links a::before {
+    border-radius: 0.4rem;
+    inset: 0.15rem 0.36rem 0.58rem;
+  }
+
+  .controls {
+    grid-area: auto;
+    flex-direction: row;
+    padding: 0 0.8rem 0.15rem;
+  }
+
+  .vent {
+    width: 34%;
+    height: 2.5rem;
+    background-size: 0.65rem 100%;
+    background-image: linear-gradient(90deg, #02101e 0.3rem, #568199 0.35rem, transparent 0.4rem);
+  }
+
+  .lightbulb {
+    font-size: 1rem;
+    padding-bottom: 0.3rem;
+    gap: 0.9em;
+  }
+
+  .lightbulb::before {
+    bottom: 48%;
+    left: -2.75rem;
+  }
+
+  @media (max-height: 46em) {
+    .console {
+      gap: 1rem;
+    }
+    .screen {
+      padding-block: 1.25rem;
+      min-height: 0;
+    }
+    .profile {
+      margin-block: 0.65rem;
+      padding: 1.15rem 0;
+    }
+    .me-size {
+      width: clamp(6.1rem, 14svh, 8rem);
+    }
+    .social-links a {
+      min-height: 4.35rem;
+    }
+  }
+}
+
+@media (width > 34em) and (max-height: 32em) and (orientation: landscape) {
+  .terminal {
+    width: min(95vw, max(46rem, 144svh));
+  }
+
+  .console {
+    gap: 2cqi 3.6cqi;
+  }
+
+  .screen {
+    min-height: 0;
+    padding-block: 1.8cqi;
+  }
+
+  .profile {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 2.5cqi;
+    align-content: center;
+    padding-block: 1.9cqi;
+    margin-block: 1cqi;
+  }
+
+  .digits {
+    inset: 0;
+    font-size: 1.8cqi;
+    mask-image: linear-gradient(90deg, #000, transparent 14% 86%, #000);
+  }
+
+  .digits span:nth-child(n + 121) {
+    display: none;
+  }
+
+  .me-size {
+    grid-row: span 2;
+    width: 12cqi;
+  }
+
+  h1 {
+    align-self: end;
+    margin: 0 0 0.55cqi;
+    font-size: 5.8cqi;
+  }
+
+  .role-ticker {
+    align-self: start;
+    text-align: left;
+    font-size: max(0.94rem, 1.7cqi);
+  }
+
+  .social-links a {
+    padding-inline: 0.45em;
+    font-size: 0.9rem;
+    min-height: 4.2rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animated,
-  html.theme-toggled .theme-icon {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 
-  .me-photo:hover,
-  .me-photo[style] {
+  .me-size,
+  .digits span,
+  .social-links a {
     transform: none !important;
   }
 
-  .tl-spark::before,
-  .tl-spark::after {
-    animation: none;
+  .me-size {
+    cursor: default !important;
   }
 
-  /* The sonar is disabled under reduced motion, so don't advertise a click. */
   .tl-spark-hit {
-    cursor: default;
-  }
-
-  /* State changes still happen (hover reveals, theme recolour) — but instantly,
-     with no traversal. Covers the tenure-badge slide, company cross-fades,
-     timeline segment, "now" marker, and the profile-shadow grow. */
-  .tl-company,
-  .tl-company::after,
-  .tl-labels:has(.tl-company:hover) .tl-company:not(:hover),
-  .tl-vercel-seg,
-  .tl-yr-now,
-  .me-size::after {
-    transition: none !important;
+    display: none;
   }
 }

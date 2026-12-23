@@ -4,12 +4,18 @@
   import Icon from "@iconify/svelte";
   import sunIcon from "@iconify-icons/lucide/sun";
   import moonIcon from "@iconify-icons/lucide/moon";
+  import folderIcon from "@iconify-icons/lucide/folder";
   import mailIcon from "@iconify-icons/lucide/mail";
   import calendarIcon from "@iconify-icons/lucide/calendar";
   import githubIcon from "@iconify-icons/simple-icons/github";
   import linkedinIcon from "@iconify-icons/simple-icons/linkedin";
   import xIcon from "@iconify-icons/simple-icons/x";
   import stackoverflowIcon from "@iconify-icons/simple-icons/stackoverflow";
+
+  const digits = Array.from(
+    { length: 24 * 10 },
+    (_, i) => Math.floor(Math.abs(Math.sin(i * 37)) * 1000) % 10,
+  );
 
   let lights = false;
   let sparkEl = null; // cached after mount — avoids repeated querySelector calls
@@ -123,6 +129,7 @@
   }
 
   function onPhotoDragStart(e) {
+    if (prefersReducedMotion()) return;
     isDragging = true;
     dragOriginX = e.clientX;
     dragOriginY = e.clientY;
@@ -155,33 +162,9 @@
   // message, so applyTheme() here can't loop.
   let themeChannel = null;
 
-  // Theme recolor cascades top-down: nickname, then role title, then icons. The
-  // per-tier transition-delays live behind .theme-anim (styles.css) so they apply
-  // only during a toggle and never lag hovers. Window = last tier's start (0.3s)
-  // + its 1s fade, plus a small buffer.
-  let themeAnimTimer = 0;
-  const THEME_ANIM_MS = 1400;
-
-  // Single code path for "make the UI reflect `dark`": the document classes, which
-  // the canvas renderer reads live and the toggle's icon and label follow in CSS.
-  // theme-toggled stays on after the first change, so the icon swap animates on
-  // toggles but not on load.
   function applyTheme(dark) {
     lights = dark;
     const html = document.documentElement;
-    html.classList.add("theme-toggled");
-    if (html.classList.contains("theme-anim")) {
-      // Re-toggled mid-cascade: drop the stagger and recolor straight back.
-      // Otherwise the transition-delay would hold each tier at its current
-      // mid-fade tint (e.g. a gray icon) for the delay before reversing.
-      clearTimeout(themeAnimTimer);
-      html.classList.remove("theme-anim");
-    } else {
-      // Idle toggle: arm the cascade before flipping the theme class (which is
-      // what changes --text and starts the transitions), then disarm when done.
-      html.classList.add("theme-anim");
-      themeAnimTimer = setTimeout(() => html.classList.remove("theme-anim"), THEME_ANIM_MS);
-    }
     html.classList.toggle("theme-dark", dark);
     html.classList.toggle("theme-light", !dark);
   }
@@ -316,7 +299,6 @@
       osTheme.removeEventListener("change", onOsTheme);
       document.removeEventListener("visibilitychange", onInitialVisibility);
       clearTimeout(initialTimer);
-      clearTimeout(themeAnimTimer);
       clearInterval(roleTimer);
       themeChannel?.close();
       themeChannel = null;
@@ -696,7 +678,8 @@
           if (rr < 1) continue;
           ctx.beginPath();
           ctx.arc(sx, sy, rr, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(255,102,0,${(alpha * fade).toFixed(3)})`;
+          ctx.strokeStyle = "currentColor";
+          ctx.globalAlpha = alpha * fade;
           ctx.stroke();
         }
         continue;
@@ -803,7 +786,8 @@
         ctx.shadowBlur = 14;
         ctx.shadowColor = `rgba(255,210,0,${(alpha * 0.7).toFixed(3)})`;
       } else {
-        color = `rgba(255,102,0,${alpha.toFixed(3)})`; // default
+        color = "currentColor";
+        ctx.globalAlpha = alpha;
         lineWidth = 1;
         ctx.shadowBlur = 0;
         ctx.shadowColor = "transparent";
@@ -1041,6 +1025,8 @@
   const vercelWidth = tlPct(vercelStartDate) - vercelLeft;
   const vercelLabelLeft = vercelLeft + vercelWidth / 2;
 
+  const clerkWidth = tlPct(new Date(2026, 5, 1));
+
   // Year markers (positions only — '18 is always the right edge)
   const tlYears = [2024, 2022, 2020].map((y) => ({
     label: `'${String(y).slice(2)}`,
@@ -1091,172 +1077,178 @@
   {@html personJsonLdTag}
 </svelte:head>
 
-<div class="container page">
-  <div class="px-4 py-4">
-    <!-- Both icons are prerendered and CSS shows the one matching the theme class,
-         so the icon and its accessible name are right before hydration. -->
-    <button onclick={changeBackground} class="lightbulb animated fadeIn p-2">
-      <span class="theme-icon theme-icon--sun">
-        <Icon icon={sunIcon} width="2em" />
-        <span class="sr-only">Switch to light mode</span>
-      </span>
-      <span class="theme-icon theme-icon--moon">
-        <Icon icon={moonIcon} width="2em" />
-        <span class="sr-only">Switch to dark mode</span>
-      </span>
-    </button>
-  </div>
-
-  <main class="page-main">
-    <div class="page-hero my-4 text-center">
-      <div
-        class="me-size animated fadeIn"
-        class:me-size--dragging={isDragging}
-        style="animation-delay: 0.1s"
-      >
-        <img
-          src="/assets/me.jpg"
-          class="mx-auto d-block me-photo"
-          alt="paulogdm"
-          width="500"
-          height="500"
-          draggable="false"
-          fetchpriority="high"
-          style={photoStyle}
-          onpointerdown={onPhotoDragStart}
-          onpointermove={onPhotoMove}
-          onpointerup={onPhotoRelease}
-          onpointercancel={onPhotoRelease}
-        />
-      </div>
-
-      <div class="my-5 py-2 animated fadeIn" style="animation-delay: 0.25s">
-        <h1>paulogdm</h1>
-
-        <!-- The Clerk mark: brand glyph (1em, follows the text) + word. Reused below. -->
-        {#snippet clerkMark()}<svg
-            class="role-ticker__clerk-icon"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
+<main class="office">
+  <div class="terminal">
+    <div class="console">
+      <div class="screen">
+        <div class="file">
+          <span><Icon icon={folderIcon} width="1.12em" />Paulo G. De Mitri</span>
+          <svg
+            class="wordmark"
+            viewBox="0 0 100 48"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
             aria-hidden="true"
-            ><path
-              d="m21.47 20.829-2.881-2.881a.572.572 0 0 0-.7-.084 6.854 6.854 0 0 1-7.081 0 .576.576 0 0 0-.7.084l-2.881 2.881a.576.576 0 0 0-.103.69.57.57 0 0 0 .166.186 12 12 0 0 0 14.113 0 .58.58 0 0 0 .239-.423.576.576 0 0 0-.172-.453Zm.002-17.668-2.88 2.88a.569.569 0 0 1-.701.084A6.857 6.857 0 0 0 8.724 8.08a6.862 6.862 0 0 0-1.222 3.692 6.86 6.86 0 0 0 .978 3.764.573.573 0 0 1-.083.699l-2.881 2.88a.567.567 0 0 1-.864-.063A11.993 11.993 0 0 1 6.771 2.7a11.99 11.99 0 0 1 14.637-.405.566.566 0 0 1 .232.418.57.57 0 0 1-.168.448Zm-7.118 12.261a3.427 3.427 0 1 0 0-6.854 3.427 3.427 0 0 0 0 6.854Z"
-            /></svg
-          >Clerk{/snippet}
+          >
+            <ellipse cx="50" cy="24" rx="48" ry="22" />
+            <path
+              d="M10 12h80M10 36h80M50 2v10m0 24v10M26 12Q31 2 50 2t24 10M26 36Q31 46 50 46t24-10M38 12Q42 2 50 2t12 10M38 36Q42 46 50 46t12-10"
+            />
+            <text x="50" y="31" text-anchor="middle" stroke="none" fill="currentColor">PGDM</text>
+          </svg>
+        </div>
 
-        <!-- The initial title. `linked` makes Clerk a link to clerk.com in the live
+        <div class="profile">
+          <div class="digits" aria-hidden="true" data-nosnippet>
+            {#each digits as digit}
+              <span>{digit}</span>
+            {/each}
+          </div>
+          <div class="me-size" style={photoStyle}>
+            <img
+              src="/assets/me.jpg"
+              class="me-photo"
+              alt="Portrait of Paulo"
+              width="500"
+              height="500"
+              draggable="false"
+              fetchpriority="high"
+              onpointerdown={onPhotoDragStart}
+              onpointermove={onPhotoMove}
+              onpointerup={onPhotoRelease}
+              onpointercancel={onPhotoRelease}
+            />
+          </div>
+          <h1>paulogdm</h1>
+
+          <!-- The Clerk mark: brand glyph (1em, follows the text) + word. Reused below. -->
+          {#snippet clerkMark()}<svg
+              class="role-ticker__clerk-icon"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              ><path
+                d="m21.47 20.829-2.881-2.881a.572.572 0 0 0-.7-.084 6.854 6.854 0 0 1-7.081 0 .576.576 0 0 0-.7.084l-2.881 2.881a.576.576 0 0 0-.103.69.57.57 0 0 0 .166.186 12 12 0 0 0 14.113 0 .58.58 0 0 0 .239-.423.576.576 0 0 0-.172-.453Zm.002-17.668-2.88 2.88a.569.569 0 0 1-.701.084A6.857 6.857 0 0 0 8.724 8.08a6.862 6.862 0 0 0-1.222 3.692 6.86 6.86 0 0 0 .978 3.764.573.573 0 0 1-.083.699l-2.881 2.88a.567.567 0 0 1-.864-.063A11.993 11.993 0 0 1 6.771 2.7a11.99 11.99 0 0 1 14.637-.405.566.566 0 0 1 .232.418.57.57 0 0 1-.168.448Zm-7.118 12.261a3.427 3.427 0 1 0 0-6.854 3.427 3.427 0 0 0 0 6.854Z"
+              /></svg
+            >Clerk{/snippet}
+
+          <!-- The initial title. `linked` makes Clerk a link to clerk.com in the live
            role; the sizer renders plain text (it only measures width). -->
-        {#snippet clerkTitle(linked)}Sr. Technical Account Manager at {#if linked}<a
-              class="role-ticker__clerk"
-              href="https://clerk.com"
-              target="_blank"
-              rel="noopener noreferrer">{@render clerkMark()}</a
-            >{:else}{@render clerkMark()}{/if}{/snippet}
+          {#snippet clerkTitle(linked)}Sr. Technical Account Manager at {#if linked}<a
+                class="role-ticker__clerk"
+                href="https://clerk.com"
+                target="_blank"
+                rel="noopener noreferrer">{@render clerkMark()}</a
+              >{:else}{@render clerkMark()}{/if}{/snippet}
 
-        <!-- Assistive tech only ever gets the real title: the live one while it shows,
+          <!-- Assistive tech only ever gets the real title: the live one while it shows,
            then the .sr-only copy, with the decorative rotation hidden. -->
-        <p class="role-ticker">
-          {#if !showingInitial}<span class="sr-only">{INITIAL_ROLE_TEXT}</span>{/if}
-          <span class="role-ticker__slot">
-            <span class="role-ticker__sizer" aria-hidden="true">
-              <span>{@render clerkTitle(false)}</span>
-              {#each ALL_ROLES as r}<span>{r}</span>{/each}
+          <p class="role-ticker">
+            {#if !showingInitial}<span class="sr-only">{INITIAL_ROLE_TEXT}</span>{/if}
+            <span class="role-ticker__slot">
+              <span class="role-ticker__sizer" aria-hidden="true">
+                <span>{@render clerkTitle(false)}</span>
+                {#each ALL_ROLES as r}<span>{r}</span>{/each}
+              </span>
+              {#key showingInitial ? "__initial__" : role}
+                <span
+                  class="role-ticker__role"
+                  aria-hidden={showingInitial ? undefined : "true"}
+                  in:fade={{ duration: FADE_IN, delay: FADE_OUT }}
+                  out:fade={{ duration: FADE_OUT }}
+                  >{#if showingInitial}{@render clerkTitle(true)}{:else}{role}{/if}</span
+                >
+              {/key}
             </span>
-            {#key showingInitial ? "__initial__" : role}
-              <span
-                class="role-ticker__role"
-                aria-hidden={showingInitial ? undefined : "true"}
-                in:fade={{ duration: FADE_IN, delay: FADE_OUT }}
-                out:fade={{ duration: FADE_OUT }}
-                >{#if showingInitial}{@render clerkTitle(true)}{:else}{role}{/if}</span
-              >
-            {/key}
-          </span>
-        </p>
+          </p>
+        </div>
 
-        <nav class="social-links" aria-label="Social media and contact links">
-          <a href="mailto:me@paulogdm.com" aria-label="Email">
-            <Icon icon={mailIcon} width="1.33em" />
-          </a>
-          <a href="https://x.com/paulogdm" target="_blank" rel="noopener noreferrer" aria-label="X">
-            <Icon icon={xIcon} width="1.33em" />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/paulogdm/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-          >
-            <Icon icon={linkedinIcon} width="1.33em" />
-          </a>
-          <a
-            href="https://github.com/paulogdm"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-          >
-            <Icon icon={githubIcon} width="1.33em" />
-          </a>
-          <a
-            href="https://stackoverflow.com/users/2665655/paulogdm"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Stack Overflow"
-          >
-            <Icon icon={stackoverflowIcon} width="1.33em" />
-          </a>
-          <a
-            href="https://cal.com/paulogdm/15min"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Schedule a time using cal.com"
-          >
-            <Icon icon={calendarIcon} width="1.33em" />
-          </a>
-        </nav>
+        <section
+          class="tl-section"
+          aria-label="Career timeline: Vercel, November 2018 to February 2026. Clerk, June 2026 to now."
+        >
+          <div class="tl-wrap">
+            <div class="tl-labels" aria-hidden="true">
+              <div class="tl-company tl-clerk" data-tenure="now ← Jun '26">
+                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="m21.47 20.829-2.881-2.881a.572.572 0 0 0-.7-.084 6.854 6.854 0 0 1-7.081 0 .576.576 0 0 0-.7.084l-2.881 2.881a.576.576 0 0 0-.103.69.57.57 0 0 0 .166.186 12 12 0 0 0 14.113 0 .58.58 0 0 0 .239-.423.576.576 0 0 0-.172-.453Zm.002-17.668-2.88 2.88a.569.569 0 0 1-.701.084A6.857 6.857 0 0 0 8.724 8.08a6.862 6.862 0 0 0-1.222 3.692 6.86 6.86 0 0 0 .978 3.764.573.573 0 0 1-.083.699l-2.881 2.88a.567.567 0 0 1-.864-.063A11.993 11.993 0 0 1 6.771 2.7a11.99 11.99 0 0 1 14.637-.405.566.566 0 0 1 .232.418.57.57 0 0 1-.168.448Zm-7.118 12.261a3.427 3.427 0 1 0 0-6.854 3.427 3.427 0 0 0 0 6.854Z"
+                  />
+                </svg>
+                Clerk
+              </div>
+              <div
+                class="tl-company tl-vercel"
+                data-tenure="Feb '26 ← Nov '18"
+                style="left: {vercelLabelLeft}%"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                  <path d="m12 1.608 12 20.784H0Z" />
+                </svg>
+                Vercel
+              </div>
+            </div>
+            <div class="tl-track">
+              <button
+                type="button"
+                class="tl-spark-hit"
+                aria-label="Play sonar pulse"
+                onclick={launchSonar}><span class="tl-spark"></span></button
+              >
+              <span class="tl-clerk-seg" style="width: {clerkWidth}%"></span>
+              <span class="tl-vercel-seg" style="left: {vercelLeft}%; width: {vercelWidth}%"></span>
+            </div>
+            <div class="tl-years" aria-hidden="true">
+              <span class="tl-yr tl-yr-now">now</span>
+              {#each tlYears as { label, left }}
+                <span class="tl-yr" style="left: {left}%">{label}</span>
+              {/each}
+              <span class="tl-yr tl-yr-end">'18</span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <nav class="social-links" aria-label="Social media and contact links">
+        <a href="mailto:me@paulogdm.com">
+          <Icon icon={mailIcon} width="1.45em" />Email
+        </a>
+        <a href="https://x.com/paulogdm" target="_blank" rel="noopener noreferrer">
+          <Icon icon={xIcon} width="1.45em" />X
+        </a>
+        <a href="https://www.linkedin.com/in/paulogdm/" target="_blank" rel="noopener noreferrer">
+          <Icon icon={linkedinIcon} width="1.45em" />LinkedIn
+        </a>
+        <a href="https://github.com/paulogdm" target="_blank" rel="noopener noreferrer">
+          <Icon icon={githubIcon} width="1.45em" />GitHub
+        </a>
+        <a
+          href="https://stackoverflow.com/users/2665655/paulogdm"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon icon={stackoverflowIcon} width="1.45em" />Stack Overflow
+        </a>
+        <a
+          href="https://cal.com/paulogdm/15min"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Book a call on Cal.com"
+        >
+          <Icon icon={calendarIcon} width="1.45em" />Book a call
+        </a>
+      </nav>
+      <div class="controls">
+        <div class="vent" aria-hidden="true"></div>
+        <button type="button" onclick={changeBackground} class="lightbulb">
+          <Icon icon={sunIcon} width="1em" />
+          <span class="dial" aria-hidden="true"></span>
+          <Icon icon={moonIcon} width="1em" />
+          <span class="sr-only theme-icon--sun">Switch to light mode</span>
+          <span class="sr-only theme-icon--moon">Switch to dark mode</span>
+        </button>
       </div>
     </div>
-
-    <section
-      class="tl-section animated fadeIn"
-      style="animation-delay: 0.45s"
-      aria-label="Career timeline: Vercel, November 2018 to February 2026. Clerk, June 2026 to now."
-    >
-      <div class="tl-wrap">
-        <div class="tl-labels" aria-hidden="true">
-          <div class="tl-company tl-clerk" data-tenure="now ← Jun '26">
-            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="m21.47 20.829-2.881-2.881a.572.572 0 0 0-.7-.084 6.854 6.854 0 0 1-7.081 0 .576.576 0 0 0-.7.084l-2.881 2.881a.576.576 0 0 0-.103.69.57.57 0 0 0 .166.186 12 12 0 0 0 14.113 0 .58.58 0 0 0 .239-.423.576.576 0 0 0-.172-.453Zm.002-17.668-2.88 2.88a.569.569 0 0 1-.701.084A6.857 6.857 0 0 0 8.724 8.08a6.862 6.862 0 0 0-1.222 3.692 6.86 6.86 0 0 0 .978 3.764.573.573 0 0 1-.083.699l-2.881 2.88a.567.567 0 0 1-.864-.063A11.993 11.993 0 0 1 6.771 2.7a11.99 11.99 0 0 1 14.637-.405.566.566 0 0 1 .232.418.57.57 0 0 1-.168.448Zm-7.118 12.261a3.427 3.427 0 1 0 0-6.854 3.427 3.427 0 0 0 0 6.854Z"
-              />
-            </svg>
-            Clerk
-          </div>
-          <div
-            class="tl-company tl-vercel"
-            data-tenure="Feb '26 ← Nov '18"
-            style="left: {vercelLabelLeft}%"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-              <path d="m12 1.608 12 20.784H0Z" />
-            </svg>
-            Vercel
-          </div>
-        </div>
-        <div class="tl-track" aria-hidden="true">
-          <!-- 24px hit area around the 4px spark, so the sonar is findable by pointer -->
-          <span class="tl-spark-hit" onclick={launchSonar}><span class="tl-spark"></span></span>
-          <span class="tl-vercel-seg" style="left: {vercelLeft}%; width: {vercelWidth}%"></span>
-        </div>
-        <div class="tl-years" aria-hidden="true">
-          <span class="tl-yr tl-yr-now">now</span>
-          {#each tlYears as { label, left }}
-            <span class="tl-yr" style="left: {left}%">{label}</span>
-          {/each}
-          <span class="tl-yr tl-yr-end">'18</span>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
+  </div>
+</main>
