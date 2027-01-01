@@ -594,7 +594,7 @@ html.theme-toggled .theme-icon {
 }
 
 .tl-yr-now {
-  left: min(0%, var(--first-year) - 3rem);
+  left: clamp(50% - 50vw + 0.125rem, var(--first-year) - max(3rem, 5.5ch), 0%);
   transform: none;
   opacity: 0.8;
   color: var(--accent-ink);
