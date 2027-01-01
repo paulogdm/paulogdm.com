@@ -1041,11 +1041,13 @@
   const vercelWidth = tlPct(vercelStartDate) - vercelLeft;
   const vercelLabelLeft = vercelLeft + vercelWidth / 2;
 
-  // Year markers (positions only — '18 is always the right edge)
-  const tlYears = [2024, 2022, 2020].map((y) => ({
-    label: `'${String(y).slice(2)}`,
-    left: tlPct(new Date(y, 0, 1)),
-  }));
+  const tlYears = [];
+  for (let year = tlStart.getFullYear() + 2; year < tlNow.getFullYear(); year += 2) {
+    tlYears.unshift({
+      label: `'${String(year).slice(-2)}`,
+      left: tlPct(new Date(year, 0, 1)),
+    });
+  }
 
   // schema.org Person — lets search engines render paulogdm as an entity and
   // ties the social links together via sameAs. Emitted as a raw <script> in
@@ -1261,7 +1263,7 @@
           <span class="tl-spark-hit" onclick={launchSonar}><span class="tl-spark"></span></span>
           <span class="tl-vercel-seg" style="left: {vercelLeft}%; width: {vercelWidth}%"></span>
         </div>
-        <div class="tl-years" aria-hidden="true">
+        <div class="tl-years" aria-hidden="true" style="--first-year: {tlYears[0].left}%">
           <span class="tl-yr tl-yr-now">now</span>
           {#each tlYears as { label, left }}
             <span class="tl-yr" style="left: {left}%">{label}</span>
