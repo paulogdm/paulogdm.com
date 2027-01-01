@@ -612,6 +612,84 @@ html.theme-toggled .theme-icon {
   transform: none;
 }
 
+.models {
+  --diameter: min(8.5rem, 29vw);
+  position: relative;
+  align-self: center;
+  display: grid;
+  align-items: center;
+  min-height: var(--diameter);
+  max-width: 100%;
+  padding-left: calc(var(--diameter) + clamp(1rem, 5vw, 1.75rem));
+  margin: 0.75rem 0 3rem;
+}
+
+.models svg {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--diameter);
+  transform: translateY(-50%) rotate(-90deg);
+  fill: none;
+  pointer-events: none;
+}
+
+.models ol {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.models li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.01em;
+  --segment: var(--accent);
+}
+
+.models li:nth-child(2) {
+  --segment: var(--text);
+}
+
+.models li:nth-child(3) {
+  --segment: color-mix(in srgb, var(--text) 50%, var(--bg));
+}
+
+.models li:nth-child(4) {
+  --segment: color-mix(in srgb, var(--accent) 55%, var(--bg));
+}
+
+.models li:nth-child(5) {
+  --segment: color-mix(in srgb, var(--text) 28%, var(--bg));
+}
+
+.models li::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--segment);
+}
+
+.models span {
+  margin-left: auto;
+  padding-left: 0.5rem;
+  color: color-mix(in srgb, var(--text) 75%, var(--bg));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .models li:hover circle {
+    stroke-width: 16;
+  }
+}
+
 /* ── Profile photo ──────────────────────────────────────────── */
 .me-size {
   position: relative;

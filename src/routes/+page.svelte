@@ -1047,6 +1047,22 @@
     left: tlPct(new Date(y, 0, 1)),
   }));
 
+  let weeklyModels = $state([]);
+
+  onMount(async () => {
+    const models = await fetch("/api/models")
+      .then((response) => (response.ok ? response.json() : []))
+      .catch(() => []);
+
+    let start = 0;
+    weeklyModels = models.map(({ model, percentage }) => {
+      const gap = percentage === 100 ? 0 : Math.min(1, percentage / 3);
+      const offset = start + gap / 2;
+      start += percentage;
+      return { model, percentage, offset, length: percentage - gap };
+    });
+  });
+
   // schema.org Person — lets search engines render paulogdm as an entity and
   // ties the social links together via sameAs. Emitted as a raw <script> in
   // <svelte:head> through {@html} (a literal <script> tag there is captured by
@@ -1270,5 +1286,42 @@
         </div>
       </div>
     </section>
+
+    {#if weeklyModels.length}
+      <section class="models animated fadeIn" aria-label="My top AI models over the last 7 days">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle
+            cx="60"
+            cy="60"
+            r="58"
+            pathLength="100"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-dasharray="0.24 0.76"
+            opacity="0.45"
+          />
+        </svg>
+        <ol>
+          {#each weeklyModels as { model, percentage, offset, length }}
+            <li>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="47"
+                  pathLength="100"
+                  stroke="var(--segment)"
+                  stroke-width="12"
+                  stroke-dasharray="{length} 100"
+                  stroke-dashoffset={-offset}
+                />
+              </svg>
+              {model}
+              <span>{percentage}%</span>
+            </li>
+          {/each}
+        </ol>
+      </section>
+    {/if}
   </main>
 </div>
